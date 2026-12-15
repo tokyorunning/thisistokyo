@@ -46,6 +46,8 @@
     <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore-compat.js"></script>
+    <!-- Google Maps MarkerClusterer (센토 클러스터링) -->
+    <script src="https://unpkg.com/@googlemaps/markerclusterer/dist/index.min.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
         @import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap');
@@ -117,6 +119,7 @@
         const ROUTES_PATH = `artifacts/${appId}/public/data/routes`;
         const SETTINGS_PATH = `artifacts/${appId}/public/data/settings/global`;
         const ADMIN_PATH = `artifacts/${appId}/public/data/settings/admin`;
+        const FACILITIES_PATH = `artifacts/${appId}/public/data/facilities`;
 
         /**
          * Icon Wrapper: CDN Lucide 아이콘을 리액트에서 안전하게 사용
@@ -149,6 +152,36 @@
             return <span ref={spanRef} style={{ display: 'inline-flex', verticalAlign: 'middle', justifyContent: 'center', alignItems: 'center' }}></span>;
         };
 
+        // --- 시설/코스 핀 아이콘 (원형 배지형, 기획서 §4.2) ---
+        const PIN_PATHS = {
+            // 러닝화 실루엣 (단순화)
+            shoe: 'M3 15.5c2.8-.4 4.6-1.6 6.2-3.4l1.7-2 1.5 1.6c1.5 1.6 3.7 2.5 6 2.8l2.1.3c.9.1 1.5.9 1.5 1.8v1.2H3v-2.3zM3 19h19v1.6H3z',
+            // 샤워
+            shower: 'M6 3h7a4 4 0 0 1 4 4v1H9.5A3.5 3.5 0 0 1 6 4.5V3zm2.5 8h9l-1.2 2.2H9.7L8.5 11zM9 15h1.8v2.6H9zm4.1 0h1.8v2.6h-1.8zm4.1 0H19v2.6h-1.8zM11 19.4h1.8V22H11zm4.2 0H17V22h-1.8z',
+            // 목욕 (욕조)
+            bath: 'M4 11h16v2a5 5 0 0 1-5 5h-1l-.7 2h-1.8l.6-2H9.9l.6 2H8.7L8 18H7a5 5 0 0 1-3-4.6V11zm2-1V6.5A2.5 2.5 0 0 1 8.5 4h.7v2h-.7A.5.5 0 0 0 8 6.5V10H6z'
+        };
+        const pinIconUrl = (kind, selected = false, luggageYes = false) => {
+            const conf = {
+                course: { size: 38, bg: selected ? '#f76707' : '#1971c2', border: '#ffffff', icon: '#ffffff', path: PIN_PATHS.shoe },
+                station: { size: 30, bg: '#ffffff', border: '#1a9e54', icon: '#1a9e54', path: PIN_PATHS.shower },
+                sento: { size: 28, bg: '#ffffff', border: luggageYes ? '#f08c00' : '#7b2d8b', icon: '#7b2d8b', path: PIN_PATHS.bath }
+            }[kind];
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${conf.size}" height="${conf.size}" viewBox="0 0 40 40">`
+                + (luggageYes && kind === 'sento' ? '<circle cx="20" cy="20" r="18.5" fill="none" stroke="#ffd8a8" stroke-width="3"/>' : '')
+                + `<circle cx="20" cy="20" r="16.5" fill="${conf.bg}" stroke="${conf.border}" stroke-width="3"/>`
+                + `<g transform="translate(9,9) scale(0.92)"><path d="${conf.path}" fill="${conf.icon}"/></g></svg>`;
+            return { url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg), scaledSize: window.google ? new window.google.maps.Size(conf.size, conf.size) : undefined, anchor: window.google ? new window.google.maps.Point(conf.size / 2, conf.size / 2) : undefined };
+        };
+        const clusterIconUrl = (count, hasLuggage) => {
+            const size = count < 10 ? 40 : count < 50 ? 48 : 56;
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 56 56">`
+                + (hasLuggage ? '<circle cx="28" cy="28" r="26" fill="none" stroke="#f5a623" stroke-width="3.5"/>' : '')
+                + `<circle cx="28" cy="28" r="23" fill="rgba(123,45,139,0.9)" stroke="#ffffff" stroke-width="2.5"/>`
+                + `<text x="28" y="34" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="800" fill="#ffffff">${count}</text></svg>`;
+            return { url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg), scaledSize: new window.google.maps.Size(size, size), anchor: new window.google.maps.Point(size / 2, size / 2) };
+        };
+
         const translations = {
             ko: {
                 heroSub: "도쿄를 달리고 기록합니다",
@@ -163,7 +196,8 @@
                 adminOn: "🛠️ Admin Dashboard",
                 adminOff: "🛠️ Admin Logout",
                 courseStats: { dist: "거리", diff: "난이도" },
-                themes: { All: "전체", City: "시티", Nature: "자연", Park: "공원", Night: "야간", Training: "장거리", Morning: "아침", Race: "대회", Overseas: "해외" }
+                themes: { All: "전체", City: "시티", Nature: "자연", Park: "공원", Night: "야간", Training: "장거리", Morning: "아침", Race: "대회", Overseas: "해외" },
+                facility: { course: "러닝 코스", station: "러닝 스테이션", sento: "센토 (목욕탕)", hours: "영업시간", price: "요금", access: "가까운 역", closed: "정기휴일", directions: "길찾기", official: "공식 사이트", verified: "확인일", source: "출처", luggage: "짐 보관 가능", locker: "락커", shower: "샤워", towel: "수건 대여", dryer: "드라이어" }
             },
             ja: {
                 heroSub: "東京を走り、記録する",
@@ -178,7 +212,8 @@
                 adminOn: "🛠️ Admin Dashboard",
                 adminOff: "🛠️ Logout",
                 courseStats: { dist: "距離", diff: "難易度" },
-                themes: { All: "すべて", City: "シティ", Nature: "自然", Park: "公園", Night: "ナイト", Training: "ロング", Morning: "朝", Race: "大会", Overseas: "海外" }
+                themes: { All: "すべて", City: "シティ", Nature: "自然", Park: "公園", Night: "ナイト", Training: "ロング", Morning: "朝", Race: "大会", Overseas: "海外" },
+                facility: { course: "ランニングコース", station: "ランニングステーション", sento: "銭湯", hours: "営業時間", price: "料金", access: "最寄り駅", closed: "定休日", directions: "経路案内", official: "公式サイト", verified: "確認日", source: "出典", luggage: "荷物預かり", locker: "ロッカー", shower: "シャワー", towel: "タオルレンタル", dryer: "ドライヤー" }
             }
         };
 
@@ -204,6 +239,10 @@
         function App() {
             const [lang, setLang] = useState('ko');
             const [routes, setRoutes] = useState([]);
+            const [facilities, setFacilities] = useState([]);
+            const [showStation, setShowStation] = useState(true);
+            const [showSento, setShowSento] = useState(true);
+            const [selectedFacility, setSelectedFacility] = useState(null);
             const [selectedRoute, setSelectedRoute] = useState(null);
             const [activeFilter, setActiveFilter] = useState('All');
             const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -228,15 +267,38 @@
             const [newNoticeForm, setNewNoticeForm] = useState({ text_ko: '', text_ja: '' });
             const [youtubeUrl, setYoutubeUrl] = useState('');
             const [isFetchingInfo, setIsFetchingInfo] = useState(false);
-            const [newRouteForm, setNewRouteForm] = useState({ title_ko: '', title_ja: '', location_ko: '', location_ja: '', description_ko: '', description_ja: '', lat: '', lng: '', videoId: '', thumbnail: '', themes: [], distance: '', difficulty: 3 });
+            const [facilityForm, setFacilityForm] = useState({ type: 'sento', status: 'published', name_ko: '', name_ja: '', name_en: '', ward: '', address_ja: '', lat: '', lng: '', access_ko: '', hours_ko: '', hours_ja: '', closed_days_ko: '', closed_days_ja: '', price_ko: '', price_ja: '', locker: 'unknown', shower: 'unknown', towel_rental: 'unknown', luggage: 'unknown', dryer: 'unknown', url: '', memo_ko: '', memo_ja: '', verified_at: '', source_url: '' });
+            const [editingFacilityId, setEditingFacilityId] = useState(null);
+            const [facilitySearch, setFacilitySearch] = useState('');
+            const [newRouteForm, setNewRouteForm] = useState({ title_ko: '', title_ja: '', location_ko: '', location_ja: '', description_ko: '', description_ja: '', lat: '', lng: '', videoId: '', thumbnail: '', themes: [], distance: '', difficulty: 3, slug: '' });
 
             const mapRef = useRef(null);
             const googleMapInstance = useRef(null);
             const markersRef = useRef([]);
+            const stationMarkersRef = useRef([]);
+            const sentoClustererRef = useRef(null);
+            const sentoMarkersRef = useRef([]);
+            const slugHandledRef = useRef(false);
             const t = translations[lang];
 
+            // --- 코스 개별 URL (§4.10) ---
+            const courseShareUrl = (route) => route && route.slug
+                ? `${window.location.origin}${window.location.pathname}?course=${encodeURIComponent(route.slug)}`
+                : window.location.href;
+            const openRoute = (route) => {
+                setSelectedRoute(route);
+                if (route && route.slug) {
+                    const url = `?course=${encodeURIComponent(route.slug)}`;
+                    if (window.location.search !== url) window.history.pushState({ course: route.slug }, '', url);
+                }
+            };
+            const closeRoute = () => {
+                setSelectedRoute(null);
+                if (window.location.search.includes('course=')) window.history.pushState({}, '', window.location.pathname);
+            };
+
             const handleCopyLink = () => {
-                navigator.clipboard.writeText(window.location.href).then(() => {
+                navigator.clipboard.writeText(courseShareUrl(selectedRoute)).then(() => {
                     setShareMessage(t.copyLink + ' OK!');
                     setTimeout(() => setShareMessage(''), 2000);
                 }).catch(err => {
@@ -272,6 +334,10 @@
                         data.sort((a, b) => new Date(b.date) - new Date(a.date)); // Rule 2: Memory Sort
                         setRoutes(data);
                     });
+                    // 시설 레이어: 컬렉션이 아직 없거나 권한 오류여도 빈 배열로 동작 (폴백)
+                    db.collection(FACILITIES_PATH).onSnapshot(snap => {
+                        setFacilities(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+                    }, err => { console.warn('Facilities load skipped:', err && err.code); setFacilities([]); });
                 };
                 init();
 
@@ -279,6 +345,20 @@
                 window.addEventListener('scroll', onScroll);
                 return () => window.removeEventListener('scroll', onScroll);
             }, []);
+
+            // 1b. 코스 개별 URL: 직접 접속 / 뒤로가기
+            useEffect(() => {
+                if (!routes.length) return;
+                const applySlug = () => {
+                    const slug = new URLSearchParams(window.location.search).get('course');
+                    if (!slug) { setSelectedRoute(null); return; }
+                    const found = routes.find(r => r.slug === slug);
+                    setSelectedRoute(found || null); // 없는 슬러그는 기본 화면
+                };
+                if (!slugHandledRef.current) { slugHandledRef.current = true; applySlug(); }
+                window.addEventListener('popstate', applySlug);
+                return () => window.removeEventListener('popstate', applySlug);
+            }, [routes]);
 
             // 2. Map Script Loading (Depends on API Key & Language Toggle)
             useEffect(() => {
@@ -328,13 +408,74 @@
                         const marker = new window.google.maps.Marker({
                             position: { lat: Number(route.lat), lng: Number(route.lng) },
                             map: googleMapInstance.current,
-                            icon: { path: 0, scale: 10, fillColor: selectedRoute?.id === route.id ? "#fb923c" : "#3b82f6", fillOpacity: 1, strokeWeight: 3, strokeColor: "#ffffff" }
+                            icon: pinIconUrl('course', selectedRoute?.id === route.id),
+                            zIndex: 500
                         });
-                        marker.addListener('click', () => setSelectedRoute(route));
+                        marker.addListener('click', () => openRoute(route));
                         markersRef.current.push(marker);
                     });
                 }
             }, [routes, selectedRoute, activeFilter, isMapLoaded]);
+
+
+            // 4b. 시설 마커 (스테이션 개별 / 센토 클러스터링)
+            useEffect(() => {
+                if (!googleMapInstance.current || !window.google) return;
+                stationMarkersRef.current.forEach(m => m.setMap(null));
+                stationMarkersRef.current = [];
+                sentoMarkersRef.current.forEach(m => m.setMap(null));
+                sentoMarkersRef.current = [];
+                if (sentoClustererRef.current) {
+                    try { sentoClustererRef.current.clearMarkers(); sentoClustererRef.current.setMap(null); } catch (e) {}
+                    sentoClustererRef.current = null;
+                }
+                const valid = facilities.filter(f => f.status !== 'draft' && f.status !== 'closed' && f.status !== 'excluded' && isFinite(Number(f.lat)) && isFinite(Number(f.lng)));
+                if (showStation) {
+                    valid.filter(f => f.type === 'station').forEach(f => {
+                        const marker = new window.google.maps.Marker({
+                            position: { lat: Number(f.lat), lng: Number(f.lng) },
+                            map: googleMapInstance.current,
+                            icon: pinIconUrl('station'),
+                            title: f.name_ja || f.name_ko || '',
+                            zIndex: 300
+                        });
+                        marker.addListener('click', () => setSelectedFacility(f));
+                        stationMarkersRef.current.push(marker);
+                    });
+                }
+                if (showSento) {
+                    const sentoMarkers = valid.filter(f => f.type === 'sento').map(f => {
+                        const marker = new window.google.maps.Marker({
+                            position: { lat: Number(f.lat), lng: Number(f.lng) },
+                            icon: pinIconUrl('sento', false, f.luggage === 'yes'),
+                            title: f.name_ja || f.name_ko || '',
+                            zIndex: 200
+                        });
+                        marker.__luggageYes = f.luggage === 'yes';
+                        marker.addListener('click', () => setSelectedFacility(f));
+                        return marker;
+                    });
+                    sentoMarkersRef.current = sentoMarkers;
+                    if (window.markerClusterer && window.markerClusterer.MarkerClusterer) {
+                        sentoClustererRef.current = new window.markerClusterer.MarkerClusterer({
+                            map: googleMapInstance.current,
+                            markers: sentoMarkers,
+                            algorithm: new window.markerClusterer.SuperClusterAlgorithm({ radius: 120, maxZoom: 12 }),
+                            renderer: {
+                                render: ({ count, position, markers }) => new window.google.maps.Marker({
+                                    position,
+                                    icon: clusterIconUrl(count, (markers || []).some(m => m.__luggageYes)),
+                                    zIndex: 250 + count
+                                })
+                            },
+                            onClusterClick: window.markerClusterer.defaultOnClusterClickHandler
+                        });
+                    } else {
+                        // CDN 로드 실패 시 폴백: 개별 핀으로 표시
+                        sentoMarkers.forEach(m => m.setMap(googleMapInstance.current));
+                    }
+                }
+            }, [facilities, showStation, showSento, isMapLoaded]);
 
             // 5. Preview Marker
             const previewMarkerRef = useRef(null);
@@ -361,6 +502,27 @@
             }, [newRouteForm.lat, newRouteForm.lng, isMapLoaded]);
 
             // --- Handlers ---
+
+            const handleSaveFacility = async () => {
+                if (!facilityForm.name_ja && !facilityForm.name_ko) return alert("시설명을 입력하세요.");
+                const payload = { ...facilityForm, lat: Number(facilityForm.lat), lng: Number(facilityForm.lng), updatedAt: new Date().toISOString() };
+                try {
+                    if (editingFacilityId) await db.collection(FACILITIES_PATH).doc(editingFacilityId).set(payload, { merge: true });
+                    else await db.collection(FACILITIES_PATH).add({ ...payload, createdAt: new Date().toISOString() });
+                    setEditingFacilityId(null);
+                    setFacilityForm({ type: 'sento', status: 'published', name_ko: '', name_ja: '', name_en: '', ward: '', address_ja: '', lat: '', lng: '', access_ko: '', hours_ko: '', hours_ja: '', closed_days_ko: '', closed_days_ja: '', price_ko: '', price_ja: '', locker: 'unknown', shower: 'unknown', towel_rental: 'unknown', luggage: 'unknown', dryer: 'unknown', url: '', memo_ko: '', memo_ja: '', verified_at: '', source_url: '' });
+                } catch (e) { alert("시설 저장 실패: " + e.message); }
+            };
+            const handleDeleteFacility = async (f) => {
+                if (!window.confirm(`시설을 삭제할까요? ${f.name_ja || f.name_ko}`)) return;
+                try { await db.collection(FACILITIES_PATH).doc(f.id).delete(); if (selectedFacility?.id === f.id) setSelectedFacility(null); }
+                catch (e) { alert("삭제 실패: " + e.message); }
+            };
+            const handleToggleFacilityStatus = async (f) => {
+                try { await db.collection(FACILITIES_PATH).doc(f.id).set({ status: f.status === 'draft' ? 'published' : 'draft', updatedAt: new Date().toISOString() }, { merge: true }); }
+                catch (e) { alert("상태 변경 실패: " + e.message); }
+            };
+
 const handleLogin = async (e) => {
     e.preventDefault();
     try {
@@ -412,8 +574,11 @@ const handleLogin = async (e) => {
 
             const handleAdd = async () => {
                 if (!newRouteForm.lat || !newRouteForm.title_ko) return alert("Missing required fields (Coordinates or Title)");
+                const slug = (newRouteForm.slug || '').trim();
+                if (slug && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return alert("슬러그는 영문 소문자·숫자·하이픈만 사용할 수 있습니다.");
+                if (slug && routes.some(r => r.slug === slug)) return alert("이미 사용 중인 슬러그입니다: " + slug);
                 await db.collection(ROUTES_PATH).add({ ...newRouteForm, date: new Date().toISOString() });
-                setNewRouteForm({ title_ko: '', title_ja: '', location_ko: '', location_ja: '', description_ko: '', description_ja: '', lat: '', lng: '', videoId: '', thumbnail: '', themes: [], distance: '', difficulty: 3 });
+                setNewRouteForm({ title_ko: '', title_ja: '', location_ko: '', location_ja: '', description_ko: '', description_ja: '', lat: '', lng: '', videoId: '', thumbnail: '', themes: [], distance: '', difficulty: 3, slug: '' });
                 setYoutubeUrl('');
             };
 
@@ -425,6 +590,56 @@ const handleLogin = async (e) => {
             };
             const isNew = (iso) => (new Date() - new Date(iso)) / 86400000 <= 3;
 const filteredRoutes = activeFilter === 'All' ? routes : routes.filter(r => (r.themes || []).includes(activeFilter));
+
+
+            const renderFacilityCard = () => {
+                if (!selectedFacility) return null;
+                const f = selectedFacility;
+                const ft = t.facility;
+                const isStation = f.type === 'station';
+                const mainName = lang === 'ko' ? (f.name_ko || f.name_ja) : (f.name_ja || f.name_ko);
+                const subName = lang === 'ko' ? [f.name_ja, f.name_en].filter(Boolean).join(' · ') : (f.name_en || '');
+                const checks = [
+                    ['luggage', ft.luggage], ['locker', ft.locker], ['shower', ft.shower], ['towel_rental', ft.towel], ['dryer', ft.dryer]
+                ].filter(([k]) => f[k] === 'yes' || f[k] === 'no');
+                const access = lang === 'ko' ? (f.access_ko || '—') : (f.access_ja || f.address_ja || f.access_ko || '—');
+                const sourceIsUrl = /^https?:\/\//.test(f.source_url || '');
+                return (
+                    <div className="absolute z-40 inset-x-3 bottom-3 sm:inset-x-auto sm:right-6 sm:bottom-auto sm:top-20 sm:w-[380px] bg-white rounded-[2rem] shadow-2xl border border-slate-100 p-6 animate-modal max-h-[78%] overflow-y-auto">
+                        <button onClick={() => setSelectedFacility(null)} className="absolute top-4 right-4 w-9 h-9 bg-slate-100 rounded-full flex items-center justify-center text-slate-600 hover:bg-slate-200"><Icon name="x" size={18} /></button>
+                        <span className={`inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest text-white ${isStation ? 'bg-emerald-600' : 'bg-purple-800'}`}>{isStation ? ft.station : ft.sento}</span>
+                        <h3 className="text-2xl font-black text-slate-950 leading-tight mt-3 pr-8">{mainName}</h3>
+                        {subName && <p className="text-xs font-bold text-slate-400 mt-1">{subName}</p>}
+                        <div className="grid grid-cols-2 gap-3 mt-5">
+                            {[[ft.hours, lang === 'ko' ? (f.hours_ko || f.hours_ja) : (f.hours_ja || f.hours_ko)],
+                              [ft.price, lang === 'ko' ? (f.price_ko || f.price_ja) : (f.price_ja || f.price_ko)],
+                              [ft.access, access],
+                              [ft.closed, lang === 'ko' ? (f.closed_days_ko || f.closed_days_ja) : (f.closed_days_ja || f.closed_days_ko)]].map(([label, value]) => (
+                                <div key={label} className="bg-slate-50 rounded-2xl p-3 border border-slate-100">
+                                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">{label}</p>
+                                    <p className="text-[13px] font-bold text-slate-800 leading-snug">{value || '—'}</p>
+                                </div>
+                            ))}
+                        </div>
+                        {checks.length > 0 && (
+                            <div className="flex flex-wrap gap-2 mt-4">
+                                {checks.map(([k, label]) => (
+                                    <span key={k} className={`px-3 py-1.5 rounded-full text-[11px] font-black ${f[k] === 'yes' ? 'bg-orange-600 text-white' : 'bg-slate-100 text-slate-400 line-through'}`}>{f[k] === 'yes' ? '✓ ' : ''}{label}</span>
+                                ))}
+                            </div>
+                        )}
+                        {(lang === 'ko' ? f.memo_ko : f.memo_ja) && <p className="text-[13px] font-bold text-slate-600 leading-relaxed mt-4">{lang === 'ko' ? f.memo_ko : f.memo_ja}</p>}
+                        <div className="flex gap-3 mt-5">
+                            <a href={`https://www.google.com/maps/dir/?api=1&destination=${f.lat},${f.lng}`} target="_blank" rel="noreferrer" className="flex-1 text-center py-3.5 bg-slate-900 text-white rounded-2xl text-xs font-black uppercase tracking-widest hover:bg-slate-700">{ft.directions}</a>
+                            {f.url && <a href={f.url} target="_blank" rel="noreferrer" className="flex-1 text-center py-3.5 bg-slate-100 text-slate-900 rounded-2xl text-xs font-black uppercase tracking-widest hover:bg-slate-200">{ft.official}</a>}
+                        </div>
+                        <p className="text-[10px] font-bold text-slate-400 mt-4">
+                            {f.verified_at && <span>{ft.verified}: {f.verified_at}</span>}
+                            {sourceIsUrl && <span> · {ft.source}: <a href={f.source_url} target="_blank" rel="noreferrer" className="underline">{new URL(f.source_url).hostname}</a></span>}
+                        </p>
+                    </div>
+                );
+            };
 
             return (
                 <div className="min-h-screen text-slate-800">
@@ -476,6 +691,21 @@ const filteredRoutes = activeFilter === 'All' ? routes : routes.filter(r => (r.t
                                 <div className="text-center"><Icon name="map" className="text-slate-700 animate-pulse mb-4" size={64} /><p className="text-xs font-black uppercase text-slate-600 tracking-[0.4em]">{t.mapLoading}</p></div>
                             )}
                             <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-slate-950/40 to-transparent pointer-events-none"></div>
+                            {/* 시설 토글 칩 + 범례 (§4.2) */}
+                            <div className="absolute top-4 left-4 z-30 flex gap-2">
+                                <button onClick={() => setShowStation(!showStation)} className={`flex items-center gap-2 px-4 py-2.5 rounded-full text-[11px] font-black uppercase tracking-widest shadow-xl border-2 transition-all ${showStation ? 'bg-white border-emerald-600 text-emerald-700' : 'bg-white/70 border-slate-300 text-slate-400 opacity-60 grayscale'}`}>
+                                    <img src={pinIconUrl('station').url} alt="" className="w-5 h-5" />{t.facility.station}
+                                </button>
+                                <button onClick={() => setShowSento(!showSento)} className={`flex items-center gap-2 px-4 py-2.5 rounded-full text-[11px] font-black uppercase tracking-widest shadow-xl border-2 transition-all ${showSento ? 'bg-white border-purple-800 text-purple-900' : 'bg-white/70 border-slate-300 text-slate-400 opacity-60 grayscale'}`}>
+                                    <img src={pinIconUrl('sento').url} alt="" className="w-5 h-5" />{t.facility.sento}
+                                </button>
+                            </div>
+                            <div className="absolute bottom-8 right-4 z-30 bg-white/95 backdrop-blur rounded-2xl shadow-xl border border-slate-100 px-4 py-3 space-y-1.5 text-[11px] font-black text-slate-700">
+                                <div className="flex items-center gap-2"><img src={pinIconUrl('course').url} alt="" className="w-6 h-6" />{t.facility.course}</div>
+                                <div className="flex items-center gap-2"><img src={pinIconUrl('station').url} alt="" className="w-5 h-5 ml-0.5" />{t.facility.station}</div>
+                                <div className="flex items-center gap-2"><img src={pinIconUrl('sento').url} alt="" className="w-5 h-5 ml-0.5" />{t.facility.sento}</div>
+                            </div>
+                            {renderFacilityCard()}
                         </section>
 
                         {/* Announcement History */}
@@ -576,6 +806,9 @@ const filteredRoutes = activeFilter === 'All' ? routes : routes.filter(r => (r.t
                                                 <div className="col-span-3 lg:col-span-1">
                                                     <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-2">Total Distance</label>
                                                     <input type="text" value={newRouteForm.distance} onChange={(e) => setNewRouteForm({ ...newRouteForm, distance: e.target.value })} placeholder="e.g. 5km" className="w-full p-5 bg-slate-900 border border-slate-700 rounded-2xl text-white font-black uppercase tracking-widest outline-none focus:border-orange-500" />
+                                                    <label className="block text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2 ml-2 mt-4">Slug (개별 URL, 영문 소문자·하이픈)</label>
+                                                    <input type="text" value={newRouteForm.slug} onChange={(e) => setNewRouteForm({ ...newRouteForm, slug: e.target.value.toLowerCase() })} placeholder="e.g. kasai-rinkai-park" className="w-full p-5 bg-slate-900 border border-slate-700 rounded-2xl text-white font-black outline-none focus:border-orange-500" />
+                                                    {newRouteForm.slug && routes.some(r => r.slug === newRouteForm.slug.trim()) && <p className="text-xs text-red-400 font-black mt-2 ml-2">이미 사용 중인 슬러그입니다.</p>}
                                                 </div>
                                                 <div className="col-span-3 lg:col-span-2 grid grid-cols-2 gap-4">
                                                     <div>
@@ -613,6 +846,54 @@ const filteredRoutes = activeFilter === 'All' ? routes : routes.filter(r => (r.t
                             </section>
                         )}
 
+
+                        {/* Admin: 시설 관리 (§4.7) */}
+                        {isAdmin && (
+                            <section className="max-w-7xl mx-auto px-6 pb-24">
+                                <div className="bg-slate-900 rounded-[3.5rem] p-10 shadow-2xl border border-slate-800">
+                                    <h2 className="text-4xl font-black text-white italic tracking-tighter mb-10 uppercase border-l-8 border-emerald-600 pl-6">{editingFacilityId ? 'Edit Facility' : 'Register Facility'}</h2>
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                        <select value={facilityForm.type} onChange={(e) => setFacilityForm({ ...facilityForm, type: e.target.value })} className="p-4 bg-slate-800 border border-slate-700 rounded-2xl text-white font-bold outline-none">
+                                            <option value="station">러닝 스테이션</option><option value="sento">센토</option>
+                                        </select>
+                                        <select value={facilityForm.status} onChange={(e) => setFacilityForm({ ...facilityForm, status: e.target.value })} className="p-4 bg-slate-800 border border-slate-700 rounded-2xl text-white font-bold outline-none">
+                                            <option value="published">공개 (published)</option><option value="draft">비공개 (draft)</option>
+                                        </select>
+                                        <input type="text" placeholder="구 (예: 千代田区)" value={facilityForm.ward} onChange={(e) => setFacilityForm({ ...facilityForm, ward: e.target.value })} className="p-4 bg-slate-800 border border-slate-700 rounded-2xl text-white font-bold outline-none" />
+                                        {[['name_ko','시설명 (한국어 표기)'],['name_ja','시설명 (일본어 원명)'],['name_en','시설명 (영어)'],['address_ja','주소 (일본어)'],['lat','위도'],['lng','경도'],['access_ko','가까운 역·도보 (한국어)'],['hours_ko','영업시간 (한국어)'],['hours_ja','영업시간 (일본어)'],['closed_days_ko','정기휴일 (한국어)'],['closed_days_ja','정기휴일 (일본어)'],['price_ko','요금 (한국어)'],['price_ja','요금 (일본어)'],['url','공식 사이트 URL'],['verified_at','확인일 (YYYY-MM-DD)'],['source_url','출처 URL'],['memo_ko','메모 (한국어)'],['memo_ja','메모 (일본어)']].map(([k, ph]) => (
+                                            <input key={k} type="text" placeholder={ph} value={facilityForm[k] || ''} onChange={(e) => setFacilityForm({ ...facilityForm, [k]: e.target.value })} className="p-4 bg-slate-800 border border-slate-700 rounded-2xl text-white font-bold outline-none focus:border-emerald-500" />
+                                        ))}
+                                        {[['luggage','짐 보관'],['locker','락커'],['shower','샤워'],['towel_rental','수건 대여'],['dryer','드라이어']].map(([k, label]) => (
+                                            <label key={k} className="flex items-center justify-between gap-3 p-4 bg-slate-800 border border-slate-700 rounded-2xl text-white font-bold text-sm">{label}
+                                                <select value={facilityForm[k]} onChange={(e) => setFacilityForm({ ...facilityForm, [k]: e.target.value })} className="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 outline-none">
+                                                    <option value="yes">가능</option><option value="no">불가</option><option value="unknown">미확인</option>
+                                                </select>
+                                            </label>
+                                        ))}
+                                    </div>
+                                    <div className="flex gap-4 mt-8">
+                                        <button onClick={handleSaveFacility} className="flex-1 py-6 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-[2.5rem] text-xl uppercase italic tracking-tighter shadow-2xl transition-all">{editingFacilityId ? 'Update Facility' : 'Publish Facility'}</button>
+                                        {editingFacilityId && <button onClick={() => setEditingFacilityId(null)} className="px-10 py-6 bg-slate-800 text-slate-300 font-black rounded-[2.5rem] uppercase">Cancel</button>}
+                                    </div>
+                                    <div className="mt-12">
+                                        <input type="text" placeholder="시설 검색 (이름·구)" value={facilitySearch} onChange={(e) => setFacilitySearch(e.target.value)} className="w-full p-5 bg-slate-800 border border-slate-700 rounded-3xl text-white font-bold outline-none mb-4" />
+                                        <div className="max-h-96 overflow-y-auto space-y-2 pr-2">
+                                            {facilities.filter(f => !facilitySearch || `${f.name_ko || ''} ${f.name_ja || ''} ${f.ward || ''}`.includes(facilitySearch)).slice(0, 100).map(f => (
+                                                <div key={f.id} className="flex items-center gap-3 p-4 bg-slate-800 rounded-2xl border border-slate-700">
+                                                    <span className={`px-2.5 py-1 rounded-full text-[9px] font-black uppercase text-white shrink-0 ${f.type === 'station' ? 'bg-emerald-600' : 'bg-purple-800'}`}>{f.type}</span>
+                                                    <div className="flex-1 min-w-0"><p className="text-white font-black truncate">{f.name_ko || f.name_ja}</p><p className="text-slate-400 text-xs font-bold truncate">{f.name_ja} · {f.ward} · {f.status || 'published'}</p></div>
+                                                    <button onClick={() => { setEditingFacilityId(f.id); setFacilityForm({ ...facilityForm, ...f, lat: String(f.lat ?? ''), lng: String(f.lng ?? '') }); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="px-4 py-2 bg-slate-700 text-white rounded-xl text-xs font-black uppercase shrink-0">Edit</button>
+                                                    <button onClick={() => handleToggleFacilityStatus(f)} className="px-4 py-2 bg-slate-700 text-white rounded-xl text-xs font-black uppercase shrink-0">{f.status === 'draft' ? 'Publish' : 'Draft'}</button>
+                                                    <button onClick={() => handleDeleteFacility(f)} className="px-4 py-2 bg-red-900 text-red-200 rounded-xl text-xs font-black uppercase shrink-0">Delete</button>
+                                                </div>
+                                            ))}
+                                        </div>
+                                        <p className="text-slate-500 text-xs font-bold mt-3">등록 시설 {facilities.length}곳 (검색 결과 최대 100곳 표시).</p>
+                                    </div>
+                                </div>
+                            </section>
+                        )}
+
                         {/* Gallery Section */}
                         <section id="videos" className="max-w-7xl mx-auto px-6 pb-32">
                             <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-16 gap-10 border-b-8 border-slate-900 pb-12">
@@ -625,7 +906,7 @@ const filteredRoutes = activeFilter === 'All' ? routes : routes.filter(r => (r.t
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-10 gap-y-16">
                                 {filteredRoutes.map((route) => (
-                                    <div key={route.id} onClick={() => setSelectedRoute(route)} className="group cursor-pointer">
+                                    <div key={route.id} onClick={() => openRoute(route)} className="group cursor-pointer">
                                         <div className="relative aspect-[3/4] rounded-[2.5rem] overflow-hidden mb-6 bg-slate-200 shadow-2xl transition-all duration-700 group-hover:-translate-y-4 border border-slate-100">
                                             <img src={route.thumbnail} className="w-full h-full object-cover group-hover:scale-110 transition duration-1000 grayscale group-hover:grayscale-0" />
                                             <div className="absolute top-6 left-6 flex flex-col gap-2">
@@ -668,9 +949,9 @@ const filteredRoutes = activeFilter === 'All' ? routes : routes.filter(r => (r.t
                     {/* Premium Detail Modal */}
                     {selectedRoute && (
                         <div className="fixed inset-0 z-[200] flex items-center justify-center p-2 sm:p-10 bg-slate-950/95 backdrop-blur-3xl animate-in fade-in duration-500">
-                            <div className="absolute inset-0" onClick={() => setSelectedRoute(null)}></div>
+                            <div className="absolute inset-0" onClick={closeRoute}></div>
                             <div className="relative w-full max-w-7xl bg-white rounded-[3rem] sm:rounded-[4rem] overflow-hidden shadow-2xl flex flex-col lg:flex-row max-h-[96vh] sm:max-h-[92vh] border border-white/20 animate-modal">
-                                <button onClick={() => setSelectedRoute(null)} className="absolute top-6 right-6 sm:top-10 sm:right-10 z-50 w-12 h-12 sm:w-16 sm:h-16 bg-white text-slate-950 rounded-full flex items-center justify-center transition-all shadow-2xl border border-slate-100 group outline-none">
+                                <button onClick={closeRoute} className="absolute top-6 right-6 sm:top-10 sm:right-10 z-50 w-12 h-12 sm:w-16 sm:h-16 bg-white text-slate-950 rounded-full flex items-center justify-center transition-all shadow-2xl border border-slate-100 group outline-none">
                                     <Icon name="x" size={32} className="group-hover:rotate-90 transition-transform duration-300" />
                                 </button>
                                 <div className="w-full lg:w-3/5 bg-slate-950 relative overflow-hidden group">
@@ -697,9 +978,9 @@ const filteredRoutes = activeFilter === 'All' ? routes : routes.filter(r => (r.t
                                             <div className="flex items-center justify-between mb-8"><h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.4em]">{t.shareTitle}</h3>{shareMessage && <span className="text-xs text-orange-600 font-black animate-pulse uppercase tracking-widest">{shareMessage}</span>}</div>
                                             <div className="flex gap-4">
                                                 <button onClick={handleCopyLink} className="flex-1 flex items-center justify-center gap-4 py-6 bg-slate-100 text-slate-950 rounded-[2.5rem] text-[11px] font-black uppercase tracking-[0.2em] transition-all hover:bg-slate-200"><Icon name="link" size={20} className="text-orange-500" /> {t.copyLink}</button>
-                                                <a href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(`[TOKYO RUNNING] ${lang === 'ko' ? selectedRoute.title_ko : selectedRoute.title_ja}`)}`} target="_blank" className="flex items-center justify-center w-24 h-24 bg-[#1DA1F2] text-white rounded-[2.5rem] hover:bg-[#1a8cd8] shadow-2xl active:rotate-12 transition-all"><Icon name="twitter" size={28} fill="currentColor" /></a>
-                                                <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}`} target="_blank" className="flex items-center justify-center w-24 h-24 bg-[#1877F2] text-white rounded-[2.5rem] hover:opacity-90 shadow-2xl transition-all"><Icon name="facebook" size={28} fill="currentColor" /></a>
-                                                <a href={`https://www.threads.net/intent/post?text=${encodeURIComponent(`[TOKYO RUNNING] ${lang === 'ko' ? selectedRoute.title_ko : selectedRoute.title_ja}\n${window.location.href}`)}`} target="_blank" className="flex items-center justify-center w-24 h-24 bg-black text-white rounded-[2.5rem] hover:opacity-80 shadow-2xl border border-white/10 group transition-all">
+                                                <a href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(courseShareUrl(selectedRoute))}&text=${encodeURIComponent(`[TOKYO RUNNING] ${lang === 'ko' ? selectedRoute.title_ko : selectedRoute.title_ja}`)}`} target="_blank" className="flex items-center justify-center w-24 h-24 bg-[#1DA1F2] text-white rounded-[2.5rem] hover:bg-[#1a8cd8] shadow-2xl active:rotate-12 transition-all"><Icon name="twitter" size={28} fill="currentColor" /></a>
+                                                <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(courseShareUrl(selectedRoute))}`} target="_blank" className="flex items-center justify-center w-24 h-24 bg-[#1877F2] text-white rounded-[2.5rem] hover:opacity-90 shadow-2xl transition-all"><Icon name="facebook" size={28} fill="currentColor" /></a>
+                                                <a href={`https://www.threads.net/intent/post?text=${encodeURIComponent(`[TOKYO RUNNING] ${lang === 'ko' ? selectedRoute.title_ko : selectedRoute.title_ja}\n${courseShareUrl(selectedRoute)}`)}`} target="_blank" className="flex items-center justify-center w-24 h-24 bg-black text-white rounded-[2.5rem] hover:opacity-80 shadow-2xl border border-white/10 group transition-all">
                                                     <svg viewBox="0 0 24 24" className="w-8 h-8 fill-current group-hover:scale-110 transition-transform"><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm3.328 12.852c-.66.66-1.572 1.026-2.584 1.026-1.572 0-2.85-1.12-2.85-2.5 0-1.38 1.278-2.5 2.85-2.5.588 0 1.134.156 1.584.426.33.204.6.492.798.834.198.342.312.738.312 1.152 0 .09-.006.18-.018.27-.012.09-.03.18-.054.27-.15.54-.486 1.008-.948 1.326-.462.318-1.026.492-1.632.492-1.2 0-2.202-.756-2.616-1.8-.06-.15-.102-.312-.132-.48a3.34 3.34 0 01-.042-.51c0-1.842 1.494-3.33 3.336-3.33 1.038 0 1.968.474 2.58 1.218.156.192.282.408.378.636.096.228.15.474.15.726 0 1.122-.906 2.028-2.022 2.028a2.02 2.02 0 01-1.428-.594c-.114-.114-.216-.246-.3-.39-.084-.144-.144-.3-.18-.462-.036-.162-.054-.33-.054-.504 0-.744.606-1.35 1.35-1.35.342 0 .654.126.894.336.24.21.414.498.486.828l.006.012c.006.03.012.06.012.09 0 .156-.126.282-.282.282s-.282-.126-.282-.282l-.006-.036c-.036-.168-.138-.306-.27-.402-.132-.096-.3-.156-.48-.156-.414 0-.75.336-.75.75 0 .09.012.18.03.27.018.09.048.18.09.264.198.42.63.714 1.128.714.756 0 1.368-.612 1.368-1.368 0-.132-.018-.258-.054-.384-.036-.126-.096-.246-.174-.348-.372-.498-.954-.822-1.614-.822-1.128 0-2.046.918-2.046 2.046 0 .066.006.132.012.198.006.066.018.132.036.198.246.852 1.026 1.482 1.962 1.482.438 0 .84-.126 1.176-.348.336-.222.582-.546.696-.924.012-.042.024-.084.03-.126.006-.042.006-.084.006-.126 0-.216-.066-.42-.186-.588-.12-.168-.288-.288-.48-.348-.288-.09-.594-.138-.912-.138-2.046 0-3.708 1.662-3.708 3.708 0 .156.012.312.03.468.018.156.048.312.09.462.63 2.166 2.634 3.75 5.01 3.75 1.74 0 3.288-.84 4.26-2.124.234-.306.42-.642.552-.996.132-.354.198-.732.198-1.122 0-2.31-1.122-4.362-2.856-5.634l-.018-.012z" /></svg>
                                                 </a>
                                             </div>
