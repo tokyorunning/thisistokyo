@@ -1,10 +1,11 @@
 # TOKYO RUNNING (thisistokyo.net)
 
-도쿄 러닝 코스 49개, 러닝 스테이션 24곳, 센토 369곳(짐 보관 확인 53곳)을 지도에서 제공하는 한국어 도쿄 러닝 가이드. 운영: 도쿄를 달리는 남자(유튜브).
+도쿄 러닝 코스 49개, 러닝 스테이션 24곳, 센토 369곳(짐 보관 확인 54곳)을 지도에서 제공하는 한국어 도쿄 러닝 가이드. 운영: 도쿄를 달리는 남자(유튜브).
 
 ## 주요 페이지
 - 메인 지도: https://thisistokyo.net/
 - 코스 목록: https://thisistokyo.net/course/
+- 센토란 가이드: https://thisistokyo.net/sento-ran.html
 
 ## 코스 목록
 - [도쿄에서 두번째로 넓은 카사이린카이공원 5.72키로](https://thisistokyo.net/course/kasai-rinkai-park.html): 5.72km, Edogawa-ku, Tokyo, Japan
