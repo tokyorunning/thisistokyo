@@ -1,0 +1,62 @@
+# TOKYO RUNNING (thisistokyo.net)
+
+도쿄 러닝 코스 49개, 러닝 스테이션 24곳, 센토 369곳(짐 보관 확인 53곳)을 지도에서 제공하는 한국어 도쿄 러닝 가이드. 운영: 도쿄를 달리는 남자(유튜브).
+
+## 주요 페이지
+- 메인 지도: https://thisistokyo.net/
+
+## 코스 목록
+- [도쿄에서 두번째로 넓은 카사이린카이공원 5.72키로](https://thisistokyo.net/?course=kasai-rinkai-park): 5.72km, Edogawa-ku, Tokyo, Japan
+- [🇯🇵 도쿄에서 가장 넓다는 미즈모토 공원을 달려보았습니다](https://thisistokyo.net/?course=mizumoto-park): 8.36km, Mizumoto Park, Katsushika-ku, Tokyo, Japan
+- [복잡한 🇯🇵 도쿄 시티런보다 아다치 토네리공원 5.12km](https://thisistokyo.net/?course=toneri-park): 5.12km, Toneri Park, Adachi-ku, Tokyo, Japan
+- [생일 아침에 🇰🇷 강릉해변과 경포대 7.11킬로를 달렸습니다](https://thisistokyo.net/?course=gangneung-gyeongpo-birthday): 7.11km, Gyoung-po Lake, Gangneung, Korea
+- [독일 🇩🇪 여행의 마지막 도시 뮌헨 Munich 6.88키로 달렸습니다](https://thisistokyo.net/?course=munich): 6.88km, Munich, Germany
+- [구도심 전체가 세계문화유산! 오스트리아 잘츠부르크 시티런 5.67km](https://thisistokyo.net/?course=salzburg): 5.67km, Salzburg, Austria
+- [다시 가고 싶은 독일 #라이프치히 #Leipzig 러닝 4.61키로](https://thisistokyo.net/?course=leipzig): 4.61km, Leipzig, Germany
+- [베를린을 달리는 남자! 6.65km 달리면서 #베를린 관광](https://thisistokyo.net/?course=berlin): 6.65km, Berlin, Germany
+- [도쿄 디즈니리조트를 두바퀴 11키로 달렸습니다](https://thisistokyo.net/?course=tokyo-disney-resort): 11.02km, Maihama, Urayasu-shi, Chiba, Japan
+- [도쿄 도심을 가로지르는 #샤쿠지이가와 #石神井川 강변 런](https://thisistokyo.net/?course=shakujii-river): 7.83km, Syakujii River, Oji, Kita-ku, Tokyo, Japan
+- [서울러닝! 양재천 따라 10km](https://thisistokyo.net/?course=yangjae-river-seoul): 10.02km, Yangjae River, Seoul, Korea
+- [도심 속의 대공원 신주쿠교엔과 하루키가 달렸던 메이지진구가이엔 5.73km](https://thisistokyo.net/?course=shinjuku-gyoen-meiji-jingu-gaien): 5.73km, Shinjuku, Tokyo, Japan
+- [토호쿠 지방의 관문 후쿠시마 코오리야마 6.76km](https://thisistokyo.net/?course=koriyama-fukushima): 6.76km, Koriyama, Fukushima, Japan
+- [도쿄역 앞에서 출발하는 황궁런 5.5km](https://thisistokyo.net/?course=imperial-palace-tokyo-station): 5.54km, Chiyoda-ku, Tokyo, Japan
+- [진달래와 철쭉이 가득한 도쿄 키타구 모닝루틴 5.51km](https://thisistokyo.net/?course=kita-ku-morning-azalea): 5.51km, Ojikamiya, Kita-ku, Tokyo, Japan
+- [🌸벚꽃🌸 만개 직전의 메구로가와 러닝 7.81km](https://thisistokyo.net/?course=meguro-river-cherry-blossom): 7.81km, Megurogawa, Meguro-ku, Tokyo, Japan
+- [타마호수 12키로 달리다가 민폐러너될 뻔한 이야기](https://thisistokyo.net/?course=tama-lake): 11.88km, Tama Lake, Tokyo, Japan
+- [도쿄올림픽 주경기장에서 릴레이 풀마라톤 뛰었습니다](https://thisistokyo.net/?course=miura-half-marathon): , Shinjuku, Tokyo
+- [악명높은 80미터 업힐! 미우라국제시민마라톤 하프코스 풀영상](https://thisistokyo.net/?course=tokyo-olympic-stadium-relay): 21.46km, Miura-shi, Kanagawa, Japan
+- [러닝 영상에 GPX 데이터 표시](https://thisistokyo.net/?course=garmin-run-japan-2026): 5.14km, Oji, Kita-ku, Tokyo, Japan
+- [JR우에노역에서 출발해서 우에노공원 한 바퀴](https://thisistokyo.net/?course=yokohama): 5.05km, Taito-ku, Tokyo, Japan
+- [가을이 가득한 토치기현 키누가와 온천](https://thisistokyo.net/?course=busan-dongcheon-river): 6.52km, Kinugawa, Tochigi, Japan
+- [영상에 러닝데이터를 시각화하는 방법](https://thisistokyo.net/?course=gangneung-anmok-sacheon): 5.20km, Oji, Kita-ku, Tokyo, Japan
+- [와이프와 둘이서 주말 아침 황궁런](https://thisistokyo.net/?course=arakawa-hirai-toyosu): 5.06km, Minato-ku, Tokyo, Japan
+- [산과 바다와 호수까지 한 방에 강릉 러닝](https://thisistokyo.net/?course=arakawa-winter-dawn): 8.52km, Gangneung-City, Gangwon-do, Korea
+- [Garmin Run Japan 2026 대회에서 10키로 달리고 왔습니다](https://thisistokyo.net/?course=tokyo-running-pilgrimage): 10.12km, Chofu, Tokyo, Japan
+- [한 시간만에 요코하마 둘러보기](https://thisistokyo.net/?course=yoyogi-park): 10.04km, Yokohama, Japan
+- [스미다가와 강변을 따라 내려가 보았습니다 PART 1](https://thisistokyo.net/?course=kinugawa-onsen): 5.31km, Sumida River, Tokyo, Japan
+- [도쿄역 출발해서 야마노테선 한 바퀴 PART 1](https://thisistokyo.net/?course=yamanote-loop-part-3): 10.76km, Yamanote, Tokyo, Japan
+- [친구와 함께 도쿄러닝 성지순례 아카사카이궁, 메이지신궁외원, 도쿄국립경기장](https://thisistokyo.net/?course=yamanote-loop-part-2): 7.04km, Yotsuya, Tokyo, Japan
+- [일본 3대 온천 쿠사츠온천](https://thisistokyo.net/?course=yamanote-loop-part-1): 5.04km, Shibaura, Minato-ku, Tokyo, Japan
+- [어르신들의 하라주쿠! 레트로한 분위기의 스가모, 그리고 사쿠라트램](https://thisistokyo.net/?course=toyosu-harumi-rain): 7.80km, Toshima-ku, Tokyo, Japan
+- [달리고 싶어지는 사이타마 사이코 호수](https://thisistokyo.net/?course=hikarigaoka-park): 5.01km, Toda-city, Saitama-ken, Japan
+- [친구들과 토요스 & 하루미 우중러닝](https://thisistokyo.net/?course=ueno-park): 10.03km, Koto-ku, Tokyo, Japan
+- [구독자님 요청으로 아카바네다이 달렸습니다](https://thisistokyo.net/?course=toda-park-boat-race): 5.84km, Akabanedai, Kita-ku, Tokyo, Japan
+- [비바람 몰아치는 해운대 해수욕장](https://thisistokyo.net/?course=sugamo-sakura-tram): 5.09km, Haeundae, Busan, Korea
+- [스미다가와 강변따라 달리니 드디어 바다에 도착! PART 3](https://thisistokyo.net/?course=haeundae-beach): 8.90km, Sumida River, Tokyo, Japan
+- [도쿄 한겨울 새벽 러닝](https://thisistokyo.net/?course=imperial-palace-weekend-morning): 11.2km, Arakawa River, Tokyo, Japan
+- [도쿄역 출발해서 야마노테선 한 바퀴 PART 2](https://thisistokyo.net/?course=imperial-palace): 15.07km, Yamanote, Tokyo, Japan
+- [사이타마 토다공원 보트레이스 경기장 한 바퀴](https://thisistokyo.net/?course=sumida-river-part-3): 6.06km, Toda-shi, Saitama-ken, Japan
+- [아라카와 강 따라 에도카와구 히라이에서 토요스까지](https://thisistokyo.net/?course=sumida-river-part-2): 14.22km, Arakawa River, Tokyo, Japan
+- [도쿄역 출발해서 야마노테선 한 바퀴 PART 3](https://thisistokyo.net/?course=sumida-river-part-1): 17.86km, Yamanote, Tokyo, Japan
+- [도쿄러닝 러너들의 성지 황궁런](https://thisistokyo.net/?course=saiko-lake-saitama): 5.02km, Chiyada-ku, Tokyo, Japan
+- [도쿄돔 13개 넓이 히카리가오카공원](https://thisistokyo.net/?course=gangneung-mountain-sea-lake): 5.02km, Nerima-ku, Tokyo, Japan
+- [스미다가와 강변따라 신호등없는 러닝코스 PART 2](https://thisistokyo.net/?course=kusatsu-onsen): 10.04km, Sumida River, Tokyo, Japan
+- [부산 도심에서 달리기 좋은 동천 한 바퀴](https://thisistokyo.net/?course=akabanedai): 5.06km, Dongchun River, Seomyun, Busan, KOREA
+- [강릉 안목해변에서 사천해변까지](https://thisistokyo.net/?course=running-data-visualization): 10.43km, Gangneung, Gangwon-do, KOREA
+- [레인보우브릿지 RainbowBridge 를 달려서 오다이바 까지](https://thisistokyo.net/?course=gpx-overlay): 5.62km, Shibaura, Minato-ku, Tokyo, Japan
+- [도쿄 러너들의 성지 요요기공원](https://thisistokyo.net/?course=rainbow-bridge-odaiba): 10.07km, Harajuku, Tokyo, Japan
+
+## 핵심 정보
+- 센토 성인 입욕 요금: 도쿄도 통일 600엔
+- 센토란: 센토에 짐을 맡기고 달린 뒤 입욕하는 러닝 문화
+- 시설 정보는 주 1회 점검·갱신
