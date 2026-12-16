@@ -1012,40 +1012,35 @@ const filteredRoutes = activeFilter === 'All' ? routes : routes.filter(r => (r.t
                                 <p className="text-slate-500 font-black text-sm uppercase tracking-[0.4em] opacity-60">도쿄를 달리고 기록합니다</p>
                             </div>
                             <div className="w-24 h-px bg-slate-800"></div>
+                            <a href="/course/" className="text-sm font-black text-orange-500 hover:text-orange-400 tracking-widest">도쿄 러닝 코스 목록 49선 →</a>
                             <p className="text-[11px] text-slate-700 font-black tracking-[0.4em] uppercase opacity-50 leading-loose">©도쿄를 달리는 남자 ALL RIGHTS RESERVED.</p>
                         </div>
                     </footer>
 
                     {/* Premium Detail Modal */}
                     {selectedRoute && (
-                        <div className="fixed inset-0 z-[200] flex items-center justify-center p-2 sm:p-10 bg-slate-950/95 backdrop-blur-3xl animate-in fade-in duration-500">
+                        <div className="fixed inset-0 z-[200] flex items-center justify-center p-2 sm:p-6 bg-slate-950/95 backdrop-blur-3xl animate-in fade-in duration-500">
                             <div className="absolute inset-0" onClick={closeRoute}></div>
-                            <div className="relative w-full max-w-7xl bg-white rounded-[3rem] sm:rounded-[4rem] overflow-hidden shadow-2xl flex flex-col lg:flex-row max-h-[96vh] sm:max-h-[92vh] border border-white/20 animate-modal">
-                                <button onClick={closeRoute} className="absolute top-6 right-6 sm:top-10 sm:right-10 z-50 w-12 h-12 sm:w-16 sm:h-16 bg-white text-slate-950 rounded-full flex items-center justify-center transition-all shadow-2xl border border-slate-100 group outline-none">
-                                    <Icon name="x" size={32} className="group-hover:rotate-90 transition-transform duration-300" />
+                            <div className="relative w-full max-w-3xl bg-slate-900 rounded-[2rem] overflow-hidden shadow-2xl max-h-[96vh] overflow-y-auto border border-slate-800 animate-modal">
+                                <button onClick={closeRoute} className="absolute top-4 right-4 z-50 w-11 h-11 bg-slate-900/80 text-white rounded-full flex items-center justify-center border border-white/20 hover:bg-orange-600 transition-all">
+                                    <Icon name="x" size={22} />
                                 </button>
-                                <div className="w-full lg:w-3/5 bg-slate-950 relative overflow-hidden group">
-                                    <img src={selectedRoute.thumbnail} className="w-full h-full object-cover opacity-60 transition-transform duration-[6s] group-hover:scale-110" />
-                                    <div className="absolute bottom-8 left-8 sm:bottom-12 sm:left-12 flex gap-10">
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-12 h-12 bg-white/10 backdrop-blur-xl rounded-2xl flex items-center justify-center border border-white/20"><Icon name="navigation" className="text-orange-500" /></div>
-                                            <div><p className="text-[10px] font-black text-white/50 uppercase tracking-widest leading-none mb-1">{t.courseStats.dist}</p><p className="text-xl font-black text-white leading-none">{selectedRoute.distance}</p></div>
-                                        </div>
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-12 h-12 bg-white/10 backdrop-blur-xl rounded-2xl flex items-center justify-center border border-white/20"><Icon name="gauge" className="text-orange-500" /></div>
-                                            <div><p className="text-[10px] font-black text-white/50 uppercase tracking-widest leading-none mb-1">{t.courseStats.diff}</p><StarRating rating={selectedRoute.difficulty} size={14} /></div>
-                                        </div>
+                                <div className="p-6 sm:p-10">
+                                    <h2 className="text-2xl sm:text-3xl font-black text-white leading-snug pr-12">{lang === 'ko' ? selectedRoute.title_ko : selectedRoute.title_ja}</h2>
+                                    <div className="flex flex-wrap gap-2 mt-4 mb-5">
+                                        <span className="bg-slate-800 text-slate-300 border border-slate-700 px-3 py-1 rounded-full text-[13px]">거리 <b className="text-orange-400">{selectedRoute.distance}</b></span>
+                                        <span className="bg-slate-800 text-slate-300 border border-slate-700 px-3 py-1 rounded-full text-[13px]">{lang === 'ko' ? selectedRoute.location_ko : selectedRoute.location_ja}</span>
+                                        {selectedRoute.themes.map(th => <span key={th} className="bg-slate-800 text-slate-300 border border-slate-700 px-3 py-1 rounded-full text-[13px]">#{translations[lang].themes[th]}</span>)}
+                                        <span className="bg-slate-800 border border-slate-700 px-3 py-1 rounded-full flex items-center"><StarRating rating={selectedRoute.difficulty} size={12} /></span>
                                     </div>
-                                </div>
-                                <div className="w-full lg:w-2/5 p-12 lg:p-20 overflow-y-auto bg-white flex flex-col border-l border-slate-100">
-                                    <div className="mb-6 sm:mb-10 flex flex-wrap gap-2">{selectedRoute.themes.map(th => <span key={th} className="px-4 py-1.5 bg-slate-900 text-white text-[10px] font-black rounded-xl uppercase tracking-[0.2em] shadow-lg">#{translations[lang].themes[th]}</span>)}</div>
-                                    <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-slate-950 mb-6 leading-[0.85] tracking-tighter uppercase">{lang === 'ko' ? selectedRoute.title_ko : selectedRoute.title_ja}</h2>
-                                    <div className="flex items-center gap-3 text-slate-400 font-black text-sm mb-14 uppercase tracking-[0.3em]"><Icon name="map-pin" size={20} className="text-orange-600" /> {lang === 'ko' ? selectedRoute.location_ko : selectedRoute.location_ja}</div>
-                                    <div className="relative p-12 bg-slate-50 rounded-[3.5rem] mb-16 border border-slate-100 shadow-inner text-orange-500"><p className="text-2xl font-bold text-slate-700 italic leading-tight">"{lang === 'ko' ? selectedRoute.description_ko : selectedRoute.description_ja}"</p></div>
-                                    <div className="mt-auto space-y-8">
-                                        <a href={`https://www.youtube.com/watch?v=${selectedRoute.videoId}`} target="_blank" className="w-full flex items-center justify-center gap-5 py-8 bg-red-600 text-white rounded-[2.5rem] font-black text-2xl uppercase active:scale-95 shadow-2xl italic tracking-tighter">WATCH FULL REPORT</a>
-                                        <div className="pt-12 border-t-2 border-slate-100 text-left">
-                                            <div className="flex items-center justify-between mb-8"><h3 className="text-[10px] font-black text-slate-400 uppercase tracking-[0.4em]">{t.shareTitle}</h3>{shareMessage && <span className="text-xs text-orange-600 font-black animate-pulse uppercase tracking-widest">{shareMessage}</span>}</div>
+                                    <img src={selectedRoute.thumbnail} alt={lang === 'ko' ? selectedRoute.title_ko : selectedRoute.title_ja} className="w-full rounded-2xl border border-slate-800" />
+                                    <p className="text-slate-300 leading-relaxed whitespace-pre-line my-6">{lang === 'ko' ? selectedRoute.description_ko : selectedRoute.description_ja}</p>
+                                    <div className="flex flex-wrap gap-3 mb-2">
+                                        <a href={`https://www.youtube.com/watch?v=${selectedRoute.videoId}`} target="_blank" className="bg-orange-600 text-white px-6 py-3.5 rounded-full font-bold hover:bg-orange-500 transition-all">유튜브 영상 보기</a>
+                                        {selectedRoute.slug && <a href={`/course/${selectedRoute.slug}.html`} className="text-orange-400 border-2 border-orange-600 px-6 py-3.5 rounded-full font-bold hover:bg-orange-600 hover:text-white transition-all">코스 페이지 열기</a>}
+                                    </div>
+                                    <div className="pt-8 border-t border-slate-800 text-left">
+                                            <div className="flex items-center justify-between mb-8"><h3 className="text-[10px] font-black text-slate-500 uppercase tracking-[0.4em]">{t.shareTitle}</h3>{shareMessage && <span className="text-xs text-orange-600 font-black animate-pulse uppercase tracking-widest">{shareMessage}</span>}</div>
                                             <div className="flex gap-4">
                                                 <button onClick={handleCopyLink} className="flex-1 flex items-center justify-center gap-4 py-6 bg-slate-100 text-slate-950 rounded-[2.5rem] text-[11px] font-black uppercase tracking-[0.2em] transition-all hover:bg-slate-200"><Icon name="link" size={20} className="text-orange-500" /> {t.copyLink}</button>
                                                 <a href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(courseShareUrl(selectedRoute))}&text=${encodeURIComponent(`[TOKYO RUNNING] ${lang === 'ko' ? selectedRoute.title_ko : selectedRoute.title_ja}`)}`} target="_blank" className="flex items-center justify-center w-24 h-24 bg-[#1DA1F2] text-white rounded-[2.5rem] hover:bg-[#1a8cd8] shadow-2xl active:rotate-12 transition-all"><Icon name="twitter" size={28} fill="currentColor" /></a>
@@ -1055,7 +1050,7 @@ const filteredRoutes = activeFilter === 'All' ? routes : routes.filter(r => (r.t
                                                 </a>
                                             </div>
                                         </div>
-                                    </div>
+                                    
                                 </div>
                             </div>
                         </div>
